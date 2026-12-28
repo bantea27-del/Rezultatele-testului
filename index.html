@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test la Științe – Clasa a III-a</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Quicksand', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #dcfce7 100%);
+            min-height: 100vh;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Quicksand', sans-serif;
+        }
+        @keyframes mascotBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .mascot-anim {
+            animation: mascotBounce 2.8s infinite ease-in-out;
+        }
+        .option-label {
+            transition: all 0.18s ease;
+        }
+        .option-label:hover {
+            transform: translateY(-2px);
+        }
+        input[type="radio"]:checked + .option-content {
+            background-color: #e0f2fe;
+            border-color: #0284c7;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+    <!-- Antet -->
+    <header class="bg-white/85 backdrop-blur-md shadow-sm border-b-4 border-sky-200 sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-emerald-500 flex items-center justify-center text-white text-2xl shadow">
+                    🧪
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-sky-900 leading-tight">
+                        Test la Științe – Clasa a III-a
+                    </h1>
+                    <p class="text-xs sm:text-sm font-semibold text-sky-600">
+                        Laboratorul Digital • 5 Întrebări
+                    </p>
+                </div>
+            </div>
+
+            <!-- Buton discret pentru profesor -->
+            <button onclick="toggleTeacherModal(true)" class="text-xs sm:text-sm font-bold text-slate-600 hover:text-sky-700 bg-slate-100 hover:bg-sky-50 border border-slate-300 px-3 py-2 rounded-xl transition">
+                ⚙️ Instrucțiuni Google Sheet
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 pt-6 space-y-6">
+
+        <!-- Mascota Bubi -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-b-4 border-indigo-200 flex items-center gap-4">
+            <div class="mascot-anim shrink-0 w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center border-4 border-indigo-300 text-4xl">
+                🦉
+            </div>
+            <div>
+                <span class="inline-block bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-0.5 rounded-full mb-1">
+                    Bubi, Ghidul tău
+                </span>
+                <p id="mascot-text" class="text-base sm:text-lg font-bold text-slate-700 leading-snug">
+                    Salut, micule cercetător! Scrie-ți numele și prenumele, alege răspunsul corect la fiecare dintre cele 5 întrebări și apasă butonul de jos. Succes! 🌟
+                </p>
+            </div>
+        </div>
+
+        <!-- Formularul de test -->
+        <form id="science-quiz-form" onsubmit="handleSubmit(event)" class="space-y-5">
+
+            <!-- Câmp obligatoriu: Nume și Prenume -->
+            <div class="bg-white rounded-3xl p-5 shadow-md border-b-4 border-amber-200">
+                <label for="student-name" class="block font-display text-lg font-bold text-amber-900 mb-2">
+                    👤 Numele și Prenumele elevului <span class="text-rose-500">*</span>
+                </label>
+                <input
+                    type="text"
+                    id="student-name"
+                    required
+                    placeholder="Ex: Popescu Andrei"
+                    class="w-full px-4 py-3 rounded-2xl border-2 border-amber-300 focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-base sm:text-lg font-bold text-slate-800 transition"
+                >
+            </div>
+
+            <!-- Container unde sunt generate cele 5 întrebări -->
+            <div id="questions-container" class="space-y-5"></div>
+
+            <!-- Mesaj de eroare inline (fără alert) -->
+            <div id="error-box" class="hidden bg-rose-100 border-2 border-rose-300 text-rose-900 rounded-2xl p-4 font-bold text-sm sm:text-base"></div>
+
+            <!-- Buton mare de trimitere -->
+            <button
+                type="submit"
+                id="submit-btn"
+                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-sky-500 hover:from-emerald-600 hover:to-sky-600 text-white font-display font-bold text-xl sm:text-2xl shadow-xl border-b-4 border-emerald-700 transition transform active:scale-95 flex items-center justify-center gap-3"
+            >
+                <span>✅ Verifică și Trimite Rezultatele</span>
+            </button>
+        </form>
+
+        <!-- Panoul de rezultate (afișat după trimitere) -->
+        <section id="result-panel" class="hidden bg-white rounded-3xl p-6 shadow-xl border-b-8 border-emerald-300 text-center space-y-4">
+            <div id="result-emoji" class="text-6xl">🏆</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">
+                Rezultatele pentru <span id="res-student-name" class="text-sky-600"></span>
+            </h2>
+            <div class="inline-flex items-center gap-4 bg-sky-50 border-2 border-sky-200 rounded-2xl px-6 py-3">
+                <div>
+                    <p class="text-xs font-bold uppercase text-sky-600">Punctaj</p>
+                    <p id="res-score" class="text-3xl font-display font-bold text-sky-900">0/5</p>
+                </div>
+                <div class="w-px h-10 bg-sky-200"></div>
+                <div>
+                    <p class="text-xs font-bold uppercase text-emerald-600">Procent</p>
+                    <p id="res-percent" class="text-3xl font-display font-bold text-emerald-700">0%</p>
+                </div>
+            </div>
+
+            <p id="res-feedback-msg" class="text-base sm:text-lg font-bold text-slate-700"></p>
+
+            <!-- Status trimitere Google Sheet -->
+            <div id="sheet-status" class="rounded-2xl p-3 text-sm sm:text-base font-bold border-2"></div>
+
+            <div class="pt-2">
+                <button
+                    onclick="resetTest()"
+                    class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-display font-bold text-lg shadow-md border-b-4 border-amber-700 transition active:scale-95"
+                >
+                    🔄 Dă testul din nou
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Fereastră modală cu instrucțiuni pentru Google Sheet -->
+    <div id="teacher-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border-4 border-sky-200 space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h2 class="text-xl font-bold text-sky-900">⚙️ Instrucțiuni Google Sheet (pentru profesor)</h2>
+                <button onclick="toggleTeacherModal(false)" class="text-slate-500 hover:text-slate-800 text-2xl font-bold leading-none">&times;</button>
+            </div>
+
+            <ol class="list-decimal list-inside space-y-2 text-sm sm:text-base text-slate-700 font-semibold">
+                <li>Creează un fișier nou în <strong>Google Sheets</strong> și denumește primul rând (coloanele A–F):<br>
+                    <code class="bg-slate-100 px-2 py-0.5 rounded text-xs">Data/Ora | Nume și Prenume | Punctaj | Total | Procent | Răspunsuri</code>
+                </li>
+                <li>Din meniu alege <strong>Extensii → Apps Script</strong>.</li>
+                <li>Șterge codul existent și lipește scriptul de mai jos:</li>
+            </ol>
+
+            <pre class="bg-slate-900 text-emerald-300 p-4 rounded-2xl text-xs overflow-x-auto leading-relaxed"><code>function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.dataOra,
+    data.nume,
+    data.punctaj,
+    data.total,
+    data.procent,
+    data.raspunsuri
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</code></pre>
+
+            <ol start="4" class="list-decimal list-inside space-y-2 text-sm sm:text-base text-slate-700 font-semibold">
+                <li>Apasă <strong>Implementează → Implementare nouă</strong>, alege tipul <strong>Aplicație web</strong>.</li>
+                <li>La <em>„Cine are acces”</em> selectează <strong>Oricine</strong> și apasă <strong>Implementează</strong>.</li>
+                <li>Copiază URL-ul aplicației web și înlocuiește valoarea <code>'URL_AICI'</code> din codul acestei pagini la linia:<br>
+                    <code class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded text-xs">const GOOGLE_SCRIPT_URL = 'URL_AICI';</code>
+                </li>
+            </ol>
+
+            <div class="pt-2 flex justify-end">
+                <button onclick="toggleTeacherModal(false)" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold transition">
+                    Am înțeles
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           CONFIGURARE GOOGLE SHEETS
+           Lipește aici URL-ul obținut din Google Apps Script!
+           ========================================================= */
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwjv2SeucBVqINVbXK-SvHj-yI7bhqkxTuKyn8IchIhGujCDB1hSraDSIjuLe7l5g1w/exec';
+
+        /* =========================================================
+           CELE 5 ÎNTREBĂRI ALE TESTULUI (CLASA A III-A)
+           ========================================================= */
+        const quizQuestions = [
+            {
+                id: 1,
+                topic: 'Circuitul apei',
+                question: 'Ce se întâmplă cu apa din râuri și lacuri atunci când este încălzită puternic de soare?',
+                options: {
+                    A: 'Se transformă în vapori și urcă în aer (evaporare).',
+                    B: 'Se transformă în gheață pe loc.',
+                    C: 'Își schimbă culoarea în verde.',
+                    D: 'Dispare definitiv de pe Pământ.'
+                },
+                correct: 'A',
+                explanation: 'Sub acțiunea soarelui, apa se evaporă și se ridică în aer ca vapori.'
+            },
+            {
+                id: 2,
+                topic: 'Circuitul apei',
+                question: 'Cum se numește procesul prin care vaporii de apă se răcesc sus pe cer și formează norii?',
+                options: {
+                    A: 'Înghețare',
+                    B: 'Condensare',
+                    C: 'Topire',
+                    D: 'Fierbere'
+                },
+                correct: 'B',
+                explanation: 'Când vaporii de apă se răcesc în atmosferă, ei se transformă în picături mici și formează nori (condensare).'
+            },
+            {
+                id: 3,
+                topic: 'Părțile plantei',
+                question: 'Care este rolul principal al rădăcinii unei plante?',
+                options: {
+                    A: 'Să atragă albinele cu petale colorate.',
+                    B: 'Să producă semințe și fructe.',
+                    C: 'Să fixeze planta în pământ și să absoarbă apa cu săruri minerale.',
+                    D: 'Să apere planta de vânt.'
+                },
+                correct: 'C',
+                explanation: 'Rădăcina fixează planta în sol și absoarbe apa cu săruri minerale necesare creșterii.'
+            },
+            {
+                id: 4,
+                topic: 'Stările de agregare ale materiei',
+                question: 'Ce se întâmplă cu apa atunci când temperatura scade la 0°C?',
+                options: {
+                    A: 'Fierbe și devine gaz.',
+                    B: 'Rămâne la fel de caldă.',
+                    C: 'Își mărește temperatura.',
+                    D: 'Îngheață și trece din stare lichidă în stare solidă (gheață).'
+                },
+                correct: 'D',
+                explanation: 'La 0°C, apa îngheață și devine gheață solidă.'
+            },
+            {
+                id: 5,
+                topic: 'Părțile plantei',
+                question: 'De ce au nevoie plantele verzi pentru a crește și a-și prepara hrana (fotosinteză)?',
+                options: {
+                    A: 'Doar de întuneric și frig.',
+                    B: 'De lumină, apă și aer.',
+                    C: 'Doar de pietre și nisip uscat.',
+                    D: 'De jucării și muzică.'
+                },
+                correct: 'B',
+                explanation: 'Pentru a crește și a face fotosinteză, plantele au nevoie de lumină solară, apă și aer.'
+            }
+        ];
+
+        /* =========================================================
+           RANDAREA ÎNTREBĂRILOR
+           ========================================================= */
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.id = `q-card-${item.id}`;
+                card.className = 'bg-white rounded-3xl p-5 shadow-md border-b-4 border-sky-200 transition-colors';
+
+                const optionsHTML = Object.entries(item.options).map(([letter, text]) => `
+                    <label class="option-label block cursor-pointer">
+                        <input type="radio" name="q${item.id}" value="${letter}" class="hidden">
+                        <div class="option-content flex items-center gap-3 p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 font-semibold text-slate-700 text-sm sm:text-base">
+                            <span class="shrink-0 w-8 h-8 rounded-full bg-white border-2 border-sky-300 text-sky-700 font-display font-bold flex items-center justify-center">
+                                ${letter}
+                            </span>
+                            <span>${text}</span>
+                        </div>
+                    </label>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-bold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">
+                            Întrebarea ${index + 1} din ${quizQuestions.length} • ${item.topic}
+                        </span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-4 leading-snug">
+                        ${item.question}
+                    </h3>
+                    <div class="grid grid-cols-1 gap-2.5">
+                        ${optionsHTML}
+                    </div>
+                    <div id="q-feedback-${item.id}" class="hidden mt-4 p-3 rounded-xl text-sm font-bold"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        /* =========================================================
+           VERIFICARE & TRIMITERE CĂTRE GOOGLE SHEET
+           ========================================================= */
+        async function handleSubmit(event) {
+            event.preventDefault();
+            const errorBox = document.getElementById('error-box');
+            errorBox.classList.add('hidden');
+
+            const studentName = document.getElementById('student-name').value.trim();
+            if (!studentName) {
+                errorBox.textContent = '⚠️ Te rog să scrii Numele și Prenumele înainte de a trimite testul.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            // Verificăm dacă toate întrebările au răspuns
+            const answers = {};
+            let missing = [];
+            quizQuestions.forEach(q => {
+                const checked = document.querySelector(`input[name="q${q.id}"]:checked`);
+                if (!checked) {
+                    missing.push(q.id);
+                } else {
+                    answers[q.id] = checked.value;
+                }
+            });
+
+            if (missing.length > 0) {
+                errorBox.textContent = `⚠️ Ai uitat să răspunzi la întrebarea: ${missing.join(', ')}. Alege câte o variantă la toate întrebările!`;
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            // Calculăm punctajul și colorăm feedback-ul pe fiecare întrebare
+            let score = 0;
+            const summaryList = [];
+
+            quizQuestions.forEach(q => {
+                const userAns = answers[q.id];
+                const isCorrect = userAns === q.correct;
+                if (isCorrect) score++;
+                summaryList.push(`Î${q.id}:${userAns}(${isCorrect ? 'C' : 'G'})`);
+
+                const card = document.getElementById(`q-card-${q.id}`);
+                const fb = document.getElementById(`q-feedback-${q.id}`);
+
+                if (isCorrect) {
+                    card.classList.remove('border-sky-200', 'border-rose-300');
+                    card.classList.add('border-emerald-400');
+                    fb.className = 'mt-4 p-3 rounded-xl text-sm font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+                    fb.innerHTML = `✅ Bravo! Răspuns corect (${q.correct}). ${q.explanation}`;
+                } else {
+                    card.classList.remove('border-sky-200', 'border-emerald-400');
+                    card.classList.add('border-rose-300');
+                    fb.className = 'mt-4 p-3 rounded-xl text-sm font-bold bg-rose-100 text-rose-900 border border-rose-300';
+                    fb.innerHTML = `❌ Ai ales ${userAns}. Răspunsul corect este <strong>${q.correct}</strong>. ${q.explanation}`;
+                }
+                fb.classList.remove('hidden');
+            });
+
+            const total = quizQuestions.length;
+            const percent = Math.round((score / total) * 100);
+            const nowStr = new Date().toLocaleString('ro-RO');
+
+            // Afișăm panoul de rezultate
+            document.getElementById('res-student-name').textContent = studentName;
+            document.getElementById('res-score').textContent = `${score}/${total}`;
+            document.getElementById('res-percent').textContent = `${percent}%`;
+
+            const emojiEl = document.getElementById('result-emoji');
+            const msgEl = document.getElementById('res-feedback-msg');
+            const mascotEl = document.getElementById('mascot-text');
+
+            if (score === 5) {
+                emojiEl.textContent = '🏆🎉';
+                msgEl.textContent = 'Extraordinar! Ai obținut punctaj maxim! Ești un adevărat Mic Om de Știință!';
+                mascotEl.textContent = `Felicitări, ${studentName}! 5 din 5! Ești grozav la științe! 🌟`;
+            } else if (score >= 3) {
+                emojiEl.textContent = '👏🌟';
+                msgEl.textContent = 'Foarte bine! Te-ai descurcat excelent. Verifică explicațiile de mai sus pentru întrebările greșite.';
+                mascotEl.textContent = `Bravo, ${studentName}! Ai obținut ${score}/${total}. Continuă să explorezi! 😊`;
+            } else {
+                emojiEl.textContent = '💪🦉';
+                msgEl.textContent = 'Nu-i nimic, fiecare greșeală ne ajută să învățăm! Citește explicațiile și încearcă din nou.';
+                mascotEl.textContent = `Curaj, ${studentName}! Mai citește o dată lecțiile din laborator și vei reuși data viitoare!`;
+            }
+
+            // Blocăm butonul pe durata trimiterii
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-70');
+
+            const sheetStatus = document.getElementById('sheet-status');
+            sheetStatus.className = 'rounded-2xl p-3 text-sm sm:text-base font-bold border-2 bg-sky-50 border-sky-200 text-sky-800';
+            sheetStatus.textContent = '⏳ Se trimit rezultatele...';
+
+            const payload = {
+                dataOra: nowStr,
+                nume: studentName,
+                punctaj: score,
+                total: total,
+                procent: `${percent}%`,
+                raspunsuri: summaryList.join(' | ')
+            };
+
+            const resultPanel = document.getElementById('result-panel');
+            resultPanel.classList.remove('hidden');
+            resultPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // Trimitere către Google Sheets
+            if (GOOGLE_SCRIPT_URL === 'URL_AICI' || !GOOGLE_SCRIPT_URL.startsWith('http')) {
+                sheetStatus.className = 'rounded-2xl p-3 text-sm sm:text-base font-bold border-2 bg-amber-50 border-amber-300 text-amber-900';
+                sheetStatus.innerHTML = 'ℹ️ Punctajul a fost calculat! Pentru a salva automat în Google Sheets, profesorul trebuie să lipească URL-ul în <code>GOOGLE_SCRIPT_URL</code> (vezi butonul <strong>⚙️ Instrucțiuni Google Sheet</strong>).';
+            } else {
+                try {
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: {
+                            'Content-Type': 'text/plain;charset=utf-8'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    sheetStatus.className = 'rounded-2xl p-3 text-sm sm:text-base font-bold border-2 bg-emerald-100 border-emerald-300 text-emerald-900';
+                    sheetStatus.textContent = '✅ Rezultatele tale au fost trimise și înregistrate cu succes în Google Sheet!';
+                } catch (err) {
+                    sheetStatus.className = 'rounded-2xl p-3 text-sm sm:text-base font-bold border-2 bg-rose-100 border-rose-300 text-rose-900';
+                    sheetStatus.textContent = '⚠️ Nu am putut trimite datele în acest moment. Verifică conexiunea la internet și încearcă din nou.';
+                }
+            }
+        }
+
+        function resetTest() {
+            document.getElementById('science-quiz-form').reset();
+            document.getElementById('result-panel').classList.add('hidden');
+            document.getElementById('error-box').classList.add('hidden');
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-70');
+            document.getElementById('mascot-text').textContent = 'Hai să mai încercăm o dată! Alege cu atenție răspunsurile și câștigă punctaj maxim! 🌟';
+            renderQuestions();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleTeacherModal(show) {
+            document.getElementById('teacher-modal').classList.toggle('hidden', !show);
+        }
+
+        // Inițializare la încărcarea paginii
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html>
